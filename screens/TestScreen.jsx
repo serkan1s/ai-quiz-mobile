@@ -1,27 +1,41 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useSelector } from "react-redux";
+import { getDemoQuestion } from "../demoQuestions";
+import appConfig from "../app.json";
+
+const apiUrl = appConfig.expo.extra?.apiUrl;
+const demoMode = !apiUrl;
 
 const TestPage = () => {
   const param = useSelector((state) => state.param.value);
   const [question, setQuestion] = useState(null);
+  const sampleIndex = useRef(0);
+  const [error, setError] = useState(false);
   const [selectedOption, setSelectedOption] = useState(null);
   const [loading, setLoading] = useState(true);
   const isAnswered = selectedOption == null ? false : true;
   const getQuestion = () => {
-    fetch("http://localhost:3001/create-test", {
+    setError(false);
+    if (demoMode) {
+      setQuestion(getDemoQuestion(param.topic, sampleIndex.current++));
+      setLoading(false);
+      return;
+    }
+    fetch(apiUrl.replace(/\/$/, "") + "/create-test", {
       method: "post",
       headers: {
         "Content-type": "application/json",
       },
       body: JSON.stringify(param)
     })
-      .then(res => res.json())
+      .then(res => { if (!res.ok) throw new Error("Request failed"); return res.json(); })
       .then(res => {
         setQuestion(res)
       })
       .catch(error => {
-        setQuestion(null)
+        setQuestion(null);
+        setError(true);
       })
       .finally(() => {
         setLoading(false)
@@ -54,6 +68,8 @@ const TestPage = () => {
 
   return (
     <View style={styles.container}>
+      {demoMode && <Text style={{marginTop: 16, color: "#555"}}>Demo — hazır örnek sorular (AI bağlantısı yok).</Text>}
+      {error && <TouchableOpacity onPress={newQuestion}><Text>Bağlantı hatası. Tekrar dene.</Text></TouchableOpacity>}
       {loading && (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: "center" }}>
           <View>
