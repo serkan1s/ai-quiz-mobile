@@ -15,6 +15,12 @@ The portfolio demo uses static Turkish sample questions instead of a live AI ser
 
 [GitHub Pages demo](https://serkan1s.github.io/ai-quiz-client/) (available after successful deployment).
 
+## Screenshots
+
+Captured from the running web demo.
+
+<img src="screenshots/topics.png" width="220" alt="topics"> <img src="screenshots/difficulty.png" width="220" alt="difficulty"> <img src="screenshots/question.png" width="220" alt="question"> <img src="screenshots/answer.png" width="220" alt="answer">
+
 ## Stack
 
 React Native 0.71, Expo SDK 48, React 18, React Navigation and Redux Toolkit.
